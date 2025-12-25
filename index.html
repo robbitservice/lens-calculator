@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="光學計算器">
+    <meta name="theme-color" content="#2563eb">
+    <title>光學度數計算器</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json,{
+        &quot;name&quot;: &quot;光學度數計算器&quot;,
+        &quot;short_name&quot;: &quot;光學計算&quot;,
+        &quot;start_url&quot;: &quot;.&quot;,
+        &quot;display&quot;: &quot;standalone&quot;,
+        &quot;background_color&quot;: &quot;#f0f9ff&quot;,
+        &quot;theme_color&quot;: &quot;#2563eb&quot;
+    }">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232563eb' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>🔬</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            color: #1f2937;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 3rem 1.5rem 2rem;
+            border-radius: 0 0 2rem 2rem;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .container {
+            padding: 1.5rem 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-title .icon {
+            width: 2rem;
+            height: 2rem;
+            background: #dbeafe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .type-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .type-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group label.disabled {
+            color: #9ca3af;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: white;
+            color: #1f2937;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-group input:disabled {
+            background: #f9fafb;
+            border-color: #e5e7eb;
+            color: #9ca3af;
+        }
+        
+        .input-group .unit {
+            color: #6b7280;
+            font-size: 0.875rem;
+            min-width: 2rem;
+        }
+        
+        .calc-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transition: transform 0.1s;
+        }
+        
+        .calc-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .result-card {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+        }
+        
+        .result-card.error {
+            background: #fef2f2;
+            border: 2px solid #fca5a5;
+        }
+        
+        .result-card .card-title {
+            color: #15803d;
+        }
+        
+        .result-card.error .card-title {
+            color: #dc2626;
+        }
+        
+        .result-value {
+            text-align: center;
+            padding: 1rem 0;
+        }
+        
+        .result-value .number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+        
+        .result-value .unit {
+            font-size: 1.25rem;
+            color: #6b7280;
+            margin-left: 0.25rem;
+        }
+        
+        .error-message {
+            text-align: center;
+            color: #dc2626;
+            padding: 0.5rem 0;
+        }
+        
+        .formula-card {
+            background: #f9fafb;
+        }
+        
+        .formula-card h3 {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+        }
+        
+        .formula-box {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            text-align: center;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        .formula-notes {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        
+        .formula-notes p {
+            margin-bottom: 0.25rem;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+        
+        /* iOS Safe Area */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .header {
+                padding-top: calc(3rem + env(safe-area-inset-top));
+            }
+            .footer {
+                padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+            }
+        }
+        
+        /* Animation */
+        .result-card {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>光學度數計算器</h1>
+        <p>Lens Parameter Calculator</p>
+    </div>
+    
+    <div class="container">
+        <!-- Calculation Type -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📐</span>
+                選擇要計算的參數
+            </div>
+            <div class="type-selector">
+                <button class="type-btn" data-type="R1" onclick="setCalcType('R1')">R1</button>
+                <button class="type-btn active" data-type="R2" onclick="setCalcType('R2')">R2</button>
+                <button class="type-btn" data-type="T" onclick="setCalcType('T')">厚度 T</button>
+            </div>
+        </div>
+        
+        <!-- Input Parameters -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">✏️</span>
+                輸入參數
+            </div>
+            
+            <div class="input-group">
+                <label>折射率 (n)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="input-n" value="1.586" step="0.001">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>度數 (D) - 屈光度</label>
+                <div class="input-wrapper">
+                    <input type="number" id="input-power" value="0" step="0.01">
+                    <span class="unit">D</span>
+                </div>
+            </div>
+            
+            <div class="input-group" id="group-r1">
+                <label id="label-r1">第一半徑 R1</label>
+                <div class="input-wrapper">
+                    <input type="number" id="input-r1" step="0.001">
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+            
+            <div class="input-group" id="group-r2">
+                <label id="label-r2">第二半徑 R2</label>
+                <div class="input-wrapper">
+                    <input type="number" id="input-r2" step="0.001" disabled>
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+            
+            <div class="input-group" id="group-t">
+                <label id="label-t">厚度 T</label>
+                <div class="input-wrapper">
+                    <input type="number" id="input-t" step="0.001">
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Calculate Button -->
+        <button class="calc-btn" onclick="calculate()">計算</button>
+        
+        <!-- Result Display -->
+        <div id="result-container"></div>
+        
+        <!-- Formula Reference -->
+        <div class="card formula-card">
+            <h3>厚透鏡公式</h3>
+            <div class="formula-box">
+                P = D₁ + D₂ - (T/1000) × D₁ × D₂ / n
+            </div>
+            <div class="formula-notes">
+                <p>D₁ = (n-1) / R₁ × 1000</p>
+                <p>D₂ = (1-n) / R₂ × 1000</p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>光學度數計算器 v1.0</p>
+            <p>芮比股份有限公司</p>
+        </div>
+    </div>
+    
+    <script>
+        let calcType = 'R2';
+        
+        function setCalcType(type) {
+            calcType = type;
+            
+            // Update buttons
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+            
+            // Clear inputs
+            document.getElementById('input-r1').value = '';
+            document.getElementById('input-r2').value = '';
+            document.getElementById('input-t').value = '';
+            
+            // Enable/disable inputs
+            const r1Input = document.getElementById('input-r1');
+            const r2Input = document.getElementById('input-r2');
+            const tInput = document.getElementById('input-t');
+            const r1Label = document.getElementById('label-r1');
+            const r2Label = document.getElementById('label-r2');
+            const tLabel = document.getElementById('label-t');
+            
+            r1Input.disabled = (type === 'R1');
+            r2Input.disabled = (type === 'R2');
+            tInput.disabled = (type === 'T');
+            
+            r1Label.classList.toggle('disabled', type === 'R1');
+            r2Label.classList.toggle('disabled', type === 'R2');
+            tLabel.classList.toggle('disabled', type === 'T');
+            
+            // Clear result
+            document.getElementById('result-container').innerHTML = '';
+        }
+        
+        function calculate() {
+            const n = parseFloat(document.getElementById('input-n').value);
+            const power = parseFloat(document.getElementById('input-power').value);
+            const r1 = parseFloat(document.getElementById('input-r1').value);
+            const r2 = parseFloat(document.getElementById('input-r2').value);
+            const t = parseFloat(document.getElementById('input-t').value);
+            
+            let result = null;
+            let error = null;
+            
+            try {
+                if (isNaN(n) || n <= 1) {
+                    throw new Error('折射率必須大於 1');
+                }
+                
+                if (isNaN(power)) {
+                    throw new Error('請輸入有效的度數');
+                }
+                
+                if (calcType === 'R1') {
+                    if (isNaN(r2) || r2 === 0) throw new Error('R2 不能為零或空白');
+                    if (isNaN(t)) throw new Error('請輸入厚度');
+                    
+                    const D2 = (1 - n) / r2 * 1000;
+                    const coeff = 1 - (t * D2) / (1000 * n);
+                    
+                    if (coeff === 0) throw new Error('參數無效 - 除以零');
+                    
+                    const D1 = (power - D2) / coeff;
+                    
+                    if (D1 === 0) throw new Error('D1 為零 - 無法計算 R1');
+                    
+                    const R1Result = (n - 1) / D1 * 1000;
+                    result = { label: 'R1', value: R1Result.toFixed(6), unit: 'mm' };
+                    
+                } else if (calcType === 'R2') {
+                    if (isNaN(r1) || r1 === 0) throw new Error('R1 不能為零或空白');
+                    if (isNaN(t)) throw new Error('請輸入厚度');
+                    
+                    const D1 = (n - 1) / r1 * 1000;
+                    const coeff = 1 - (t * D1) / (1000 * n);
+                    
+                    if (coeff === 0) throw new Error('參數無效 - 除以零');
+                    
+                    const D2 = (power - D1) / coeff;
+                    
+                    if (D2 === 0) {
+                        result = { label: 'R2', value: '∞ (平面)', unit: '' };
+                    } else {
+                        const R2Result = (1 - n) / D2 * 1000;
+                        result = { label: 'R2', value: R2Result.toFixed(6), unit: 'mm' };
+                    }
+                    
+                } else {
+                    if (isNaN(r1) || r1 === 0) throw new Error('R1 不能為零或空白');
+                    if (isNaN(r2) || r2 === 0) throw new Error('R2 不能為零或空白');
+                    
+                    const D1 = (n - 1) / r1 * 1000;
+                    const D2 = (1 - n) / r2 * 1000;
+                    
+                    if (D1 * D2 === 0) {
+                        const thinPower = D1 + D2;
+                        if (Math.abs(thinPower - power) < 0.0001) {
+                            result = { label: 'T', value: '0 (薄鏡片)', unit: 'mm' };
+                        } else {
+                            throw new Error('當 D1 或 D2 為零時無法計算 T');
+                        }
+                    } else {
+                        const TResult = (D1 + D2 - power) * 1000 * n / (D1 * D2);
+                        result = { label: 'T', value: TResult.toFixed(6), unit: 'mm' };
+                    }
+                }
+            } catch (e) {
+                error = e.message;
+            }
+            
+            // Display result
+            const container = document.getElementById('result-container');
+            
+            if (error) {
+                container.innerHTML = `
+                    <div class="card result-card error">
+                        <div class="card-title">
+                            <span class="icon">❌</span>
+                            錯誤
+                        </div>
+                        <div class="error-message">${error}</div>
+                    </div>
+                `;
+            } else if (result) {
+                container.innerHTML = `
+                    <div class="card result-card">
+                        <div class="card-title">
+                            <span class="icon">✅</span>
+                            計算結果
+                        </div>
+                        <div class="result-value">
+                            <span class="number">${result.label} = ${result.value}</span>
+                            <span class="unit">${result.unit}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Initialize
+        setCalcType('R2');
+    </script>
+</body>
+</html>
